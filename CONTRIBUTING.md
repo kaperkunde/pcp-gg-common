@@ -42,6 +42,28 @@ requests; each one is read by a person before it is merged.
   takes nothing else. Its proxy takes the login PCP makes (`auth`), never
   one written here.
 
+## Check it yourself first
+
+```sh
+./checks/run.sh
+```
+
+It needs git, Node.js 24 or later and the network, and no secret or login.
+The first run gets PCP itself (about 1 GB with what it needs, kept in
+`~/.cache/pcp-gg-common`); later ones take seconds. It fails when:
+
+- PCP would refuse a file: PCP's own code reads them, at the commit
+  `checks/run.sh` names. An item that needs a newer PCP moves that commit in
+  the same pull request.
+- An OpenAPI document is not valid.
+- A service's `image` or `source` is not in its registry.
+- An item has no link in the README, or the README links to a file that is
+  not there.
+- A file holds something shaped like a secret.
+
+It also lists what looks personal (an address, a path with a user name),
+which does not fail: look at each.
+
 ## What a reviewer checks
 
 1. The image's digest is the one the official registry gives for the tag
