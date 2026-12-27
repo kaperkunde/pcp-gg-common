@@ -21,6 +21,7 @@ text you can read before your PCP does anything with it.
 | [`services/claude-sessions.yaml`](services/claude-sessions.yaml) | Your own [Claude Code](https://claude.ai/code) cloud sessions, through Kaperkunde's own service ([kaperkunde/claude-sessions-mcp](https://github.com/kaperkunde/claude-sessions-mcp)): list them, see what one is doing, ask it a side question, send it a message, interrupt it, answer its permission prompts and questions, archive, rename or start one. PCP adds it as an MCP server. For your own account only. |
 | [`services/voyage-4-nano.yaml`](services/voyage-4-nano.yaml) | [voyage-4-nano](https://huggingface.co/MongoDB/voyage-4-nano) (MongoDB, Apache-2.0), through Kaperkunde's own server ([kaperkunde/voyage-nano-embeddings](https://github.com/kaperkunde/voyage-nano-embeddings)): a small multilingual embedding model on CPU, behind an OpenAI-compatible `/v1/embeddings`. PCP adds its API as an endpoint and can use it to search your tools, skills and memories by meaning (**Settings → Search**). |
 | [`services/searxng.yaml`](services/searxng.yaml) | [SearXNG](https://github.com/searxng/searxng): a free metasearch engine you run yourself, with no account and no API key. It is for **Settings → Web search**, so assistants can search the web at no cost; nothing is added as a server. |
+| [`services/kokoro-tts.yaml`](services/kokoro-tts.yaml) | [Kokoro-FastAPI](https://github.com/remsky/Kokoro-FastAPI) (Apache-2.0, with the [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) model, Apache-2.0): a voice you run yourself, on CPU, behind an OpenAI-compatible `/v1/audio/speech`. It is for **Settings → Voice**; nothing is added as a server. |
 | [`endpoints/openai-images/`](endpoints/openai-images/) | [OpenAI's Images API](https://platform.openai.com/docs/api-reference/images): makes a picture from a prompt, or changes pictures you give it. PCP adds it as an API endpoint and uses it for image generation (`generate_image`); every call is billed to the OpenAI account whose key you give it. |
 
 ### What each one needs
@@ -74,6 +75,7 @@ text you can read before your PCP does anything with it.
   ```
 
   The secret key stays out of the file: SearXNG reads it from `SEARXNG_SECRET`. Then, in **Settings → Web search**, choose SearXNG **As a service** and pick it: PCP reaches it through the SSH connection, never from its own machine. Its health check is `/healthz`.
+- **Kokoro text to speech**: Docker or Podman on the SSH server and a PCP with **Settings → Voice**, where you choose it **As a service**: PCP reaches it through the SSH connection, on `127.0.0.1`. It registers nothing in PCP and has no key (the image's `API_KEYS` takes a list, which a key PCP makes is not), so leave it on `127.0.0.1`. Use it for English: there is no Dutch voice (for Dutch, pick a hosted provider in the app, or Apple's voice on the phone). It runs on a CPU, at a speed that depends on it: the project reports about 3.5 seconds to the first audio on an older Intel i7 and under 1 second on an Apple M3 Pro. The model is inside the image (about 1.5 GB to download), so nothing more is fetched on first start. Its health check is `/health`.
 - **OpenAI Images**: an OpenAI API key of yours, typed into PCP as a secret when you add it (PCP sends it as `Authorization: Bearer`). Nothing runs on your servers: PCP calls `api.openai.com` itself, only when an assistant generates or edits an image, and every call is billed to that key's OpenAI account. The default model is `gpt-image-2`; an assistant may name another.
 
 A raw WireGuard configuration (what wireproxy would take) goes into Gluetun
@@ -140,3 +142,5 @@ authors, and Gluetun by its author. pdf-mcp is Apache-2.0, but its image
 bundles PyMuPDF, which is AGPL-3.0; the fork's
 [NOTICE](https://github.com/kaperkunde/pdf-mcp-server/blob/main/NOTICE)
 says what that means.
+Kokoro-FastAPI and the Kokoro-82M model are Apache-2.0, but its image bundles
+espeak-ng (and the phonemizer that calls it), which is GPL-3.0.

@@ -1,0 +1,21 @@
+pcp_format: 6
+version: 1
+name: Kokoro text to speech
+description: "Kokoro-FastAPI: a voice you run yourself, on CPU, with the Kokoro-82M model, behind an OpenAI-compatible /v1/audio/speech. It is meant for PCP's voice setting (Settings → Voice, as a service); nothing is added as a server. It speaks English and a few other languages, not Dutch. The model is inside the image. It has no key, so publish it on your SSH server's own address only."
+image: ghcr.io/remsky/kokoro-fastapi-cpu@sha256:e4a6c05b7d751236a71c00d14d9345e27e0dcae599d28de557dd6a80d4c5cd49
+source: ghcr.io/remsky/kokoro-fastapi-cpu:latest
+ports:
+  - container: 8880
+env:
+  - name: DOWNLOAD_MODEL
+    description: Off, because the model is already inside the image, so starting downloads nothing.
+    value: "false"
+  - name: API_LOG_LEVEL
+    description: How much the service writes to its log. INFO leaves out the debug lines the image writes by default.
+    value: INFO
+health:
+  kind: http
+  port: 8880
+  path: /health
+registers:
+  kind: none
